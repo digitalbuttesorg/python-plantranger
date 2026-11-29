@@ -345,6 +345,23 @@ async def test_submit_samples_empty(client: PlantRangerClient) -> None:
     assert result.rejected == []
 
 
+def test_sample_from_dict() -> None:
+    """Test a sample rebuilt from its payload has the same payload."""
+    sample = Sample(
+        mac=MAC,
+        time=SAMPLE_TIME.astimezone(timezone(timedelta(hours=2))),
+        battery=87,
+        conductivity=1234.5,
+        humidity=55.25,
+        light=float("inf"),
+        moisture=41.123456789,
+        rssi=-67,
+        temperature=21.1,
+    )
+
+    assert Sample.from_dict(sample.as_dict()).as_dict() == sample.as_dict()
+
+
 @pytest.mark.parametrize(
     ("status", "code", "expected"),
     [

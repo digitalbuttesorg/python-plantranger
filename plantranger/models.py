@@ -327,6 +327,21 @@ class Sample:
                 data[key] = value
         return data
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Self:
+        """Build from an `as_dict()` payload."""
+        return cls(
+            mac=data["mac"],
+            time=datetime.fromisoformat(data["time"]),
+            battery=_float(data.get("battery")),
+            conductivity=_float(data.get("conductivity")),
+            humidity=_float(data.get("humidity")),
+            light=_float(data.get("light")),
+            moisture=_float(data.get("moisture")),
+            rssi=_float(data.get("rssi")),
+            temperature=_float(data.get("temperature")),
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class RejectedSample:
