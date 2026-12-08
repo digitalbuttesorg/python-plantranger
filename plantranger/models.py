@@ -310,7 +310,10 @@ class Sample:
     def as_dict(self) -> dict[str, str | float]:
         """Build an API payload, leaving out missing and non-finite readings."""
         time = self.time if self.time.tzinfo else self.time.replace(tzinfo=UTC)
-        data: dict[str, str | float] = {"mac": self.mac, "time": time.isoformat()}
+        data: dict[str, str | float] = {
+            "mac": self.mac,
+            "time": time.astimezone(UTC).isoformat(),
+        }
         for key in (
             "battery",
             "conductivity",
@@ -324,13 +327,28 @@ class Sample:
                 data[key] = value
         return data
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Self:
+        """Build from an `as_dict()` payload."""
+        return cls(
+            mac=data["mac"],
+            time=datetime.fromisoformat(data["time"]),
+            battery=_float(data.get("battery")),
+            conductivity=_float(data.get("conductivity")),
+            humidity=_float(data.get("humidity")),
+            light=_float(data.get("light")),
+            moisture=_float(data.get("moisture")),
+            rssi=_float(data.get("rssi")),
+            temperature=_float(data.get("temperature")),
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class RejectedSample:
     """A submitted sample that was not accepted."""
 
     mac: str
-    reason: str
+    reason: str | None = None
     time: datetime | None = None
 
     @classmethod
@@ -338,7 +356,7 @@ class RejectedSample:
         """Build from an API payload."""
         return cls(
             mac=data["mac"],
-            reason=data["reason"],
+            reason=data.get("reason"),
             time=_parse_datetime(data.get("time")),
         )
 
